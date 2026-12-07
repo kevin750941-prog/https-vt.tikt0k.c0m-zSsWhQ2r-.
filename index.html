@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Tela bloqueada</title>
+  <style>
+    * { margin: 0; padding: 0; overflow: hidden; }
+    html, body { width: 100%; height: 100%; background: #000; color: #fff; font-family: sans-serif; }
+    #content { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    button { padding: 20px 40px; font-size: 18px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="content">
+    <button id="fechar">Fechar aba</button>
+  </div>
+  <script>
+    // Bloqueia o botão voltar do navegador
+    window.onpageshow = function(event) { if(event.persisted) window.location.reload(); };
+    window.onbeforeunload = function() { return "Você realmente quer sair?"; };
+    
+    document.getElementById('fechar').onclick = function() {
+      window.close();
+    };
+    
+    // Impede fechar aba por atalho (F4, Ctrl+W, etc)
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'F4' && e.altKey || e.key === 'w' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
