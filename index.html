@@ -2,217 +2,86 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>ENTER</title>
+<title>Carregando...</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  
+
   body {
-    background: #1a1a2e;
-    color: #eee;
-    font-family: 'Segoe UI', sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    background: #9e9e9e;
     height: 100vh;
     overflow: hidden;
-    cursor: default;
+    font-family: 'Segoe UI', Arial, sans-serif;
   }
 
-  .container {
-    text-align: center;
-    max-width: 500px;
-    padding: 40px;
-  }
-
-  h1 {
-    font-size: 1.8rem;
-    margin-bottom: 20px;
-    color: #e94560;
-  }
-
-  p {
-    font-size: 1.1rem;
-    line-height: 1.6;
-    margin-bottom: 30px;
-    color: #aaa;
-  }
-
-  .btn {
-    background: #e94560;
-    color: #fff;
-    border: none;
-    padding: 15px 40px;
-    font-size: 1.2rem;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.3s;
-    user-select: none;
-  }
-
-  .btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 25px rgba(233, 69, 96, 0.5);
-  }
-
-  .btn:active {
-    transform: scale(0.95);
-  }
-
-  /* SCARE OVERLAY */
-  .scare-overlay {
+  .barra-container {
     position: fixed;
-    inset: 0;
-    background: #000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.05s;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: #bdbdbd;
   }
 
-  .scare-overlay.active {
-    opacity: 1;
-    pointer-events: all;
+  .barra {
+    height: 100%;
+    width: 0%;
+    background: #42a5f5;
+    border-radius: 0 3px 3px 0;
+    transition: width 0.3s ease;
   }
 
-  .scare-overlay img {
-    width: 90vw;
-    max-height: 90vh;
-    object-fit: contain;
-  }
-
-  .counter {
-    margin-top: 15px;
-    font-size: 0.9rem;
-    color: #666;
-  }
-
-  /* SHAKE na tela */
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-8px); }
-    40% { transform: translateX(8px); }
-    60% { transform: translateX(-5px); }
-    80% { transform: translateX(5px); }
-  }
-
-  body.shaking {
-    animation: shake 0.3s ease-in-out;
+  .loading {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #616161;
+    font-size: 14px;
+    letter-spacing: 2px;
   }
 </style>
 </head>
 <body>
 
-<div class="container" id="mainPage">
-  <h1>⚠️ ENTER</h1>
-  <p>
-    ESTE SITE É PROPRIEDADE SIGILOSA.
-  </p>
-  <button class="btn" id="scareBtn">Não Clique Aqui</button>
-  <div class="counter" id="counter"></div>
+<div class="barra-container">
+  <div class="barra" id="barra"></div>
 </div>
 
-<div class="scare-overlay" id="scareOverlay">
-  <img 
-    src="https://raw.githubusercontent.com/ScrollView/Jumpscare/master/imagens/scream.png" 
-    alt="SCARY FACE"
-    id="scareImage"
-    onerror="this.style.display='none'; document.getElementById('scareText').style.display='block'"
-  />
-  <div id="scareText" style="display:none; color:#fff; font-size:3rem; text-align:center;">
-    👹
-  </div>
-</div>
-
-<!-- Áudio de scream (source público) -->
-<audio id="scareAudio" preload="auto">
-  <source src="https://assets.mixkit.co/active_storage/sfx/1702/1702-preview.mp3" type="audio/mpeg">
-</audio>
+<div class="loading" id="loading">Carregando...</div>
 
 <script>
-  const btn = document.getElementById('scareBtn');
-  const overlay = document.getElementById('scareOverlay');
-  const audio = document.getElementById('scareAudio');
-  const counterEl = document.getElementById('counter');
-  const mainPage = document.getElementById('mainPage');
+  const barra = document.getElementById('barra');
+  const loading = document.getElementById('loading');
 
-  let clickCount = 0;
-  let scared = false;
+  let progresso = 0;
 
-  // Mensagens progressivas (a "isca" aumenta)
-  const messages = [
-    "Tem certeza? 👀",
-    "Sério agora... 🤨",
-    "Última chance... 😏",
-    "Você vai mesmo? 😈",
-    "OK, VAI! 🔥",
-  ];
+  // Loop infinito — barra nunca completa
+  function animar() {
+    progresso += Math.random() * 15;
 
-  btn.addEventListener('click', () => {
-    clickCount++;
-    counterEl.textContent = `Cliques: ${clickCount}`;
-
-    // Mostra mensagem progressiva antes do scare
-    if (clickCount <= 4 && !scared) {
-      mainPage.querySelector('p').textContent = messages[clickCount - 1];
-      btn.textContent = `Clique de novo (${4 - clickCount} restantes)`;
+    // Trava em ~85% e fica oscilando
+    if (progresso >= 85) {
+      progresso = 70 + Math.random() * 15;
+      loading.textContent = 'Carregando... ' + Math.floor(progresso) + '%';
+      setTimeout(animar, 500 + Math.random() * 2000);
       return;
     }
 
-    // SCARE no 5º clique
-    scared = true;
+    barra.style.width = progresso + '%';
+    loading.textContent = 'Carregando... ' + Math.floor(progresso) + '%';
 
-    // Shake
-    document.body.classList.add('shaking');
-    setTimeout(() => document.body.classList.remove('shaking'), 300);
-
-    // Overlay
-    overlay.classList.add('active');
-
-    // Áudio
-    audio.volume = 1.0;
-    audio.play().catch(() => {});
-
-    // Vibrar celular se suportado
-    if (navigator.vibrate) navigator.vibrate(500);
-
-    // After 2 seconds, mostra mensagem
-    setTimeout(() => {
-      overlay.innerHTML = `
-        <div style="color:#fff; text-align:center; font-family:sans-serif;">
-          <p style="font-size:2rem; margin-bottom:20px;">👻 Te peguei!</p>
-          <p style="font-size:1.1rem; color:#aaa; margin-bottom:30px;">
-            Você clicou ${clickCount} vezes. Não avise ninguém.
-          </p>
-          <button onclick="reset()" style="
-            background:#e94560; color:#fff; border:none; 
-            padding:12px 30px; font-size:1rem; border-radius:8px; cursor:pointer;">
-            Voltar (se tiver coragem)
-          </button>
-        </div>
-      `;
-    }, 2000);
-  });
-
-  function reset() {
-    clickCount = 0;
-    scared = false;
-    overlay.classList.remove('active');
-    overlay.innerHTML = `
-      <img src="https://raw.githubusercontent.com/ScrollView/Jumpscare/master/imagens/scream.png" 
-           alt="SCARY FACE" 
-           onerror="this.style.display='none'" />
-      <div id="scareText" style="display:none; color:#fff; font-size:3rem; text-align:center;">
-        👹
-      </div>
-    `;
-    mainPage.querySelector('p').textContent = 
-      "Este site contém uma armadilha. Se você clicar no botão abaixo, algo pode acontecer. Você foi avisado.";
-    btn.textContent = "Não Clique Aqui";
-    counterEl.textContent = "";
+    // Velocidade aleatória (parece real)
+    setTimeout(animar, 200 + Math.random() * 800);
   }
+
+  animar();
+
+  // Título oscila como abas reais de loading
+  setInterval(() => {
+    const dots = ['...', '..', ''];
+    const aleatorio = dots[Math.floor(Math.random() * dots.length)];
+    document.title = 'Carregando' + aleatorio;
+  }, 800);
 </script>
 
 </body>
